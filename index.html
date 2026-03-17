@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INFLUENCER PROMPT STUDIO PRO</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c9a84c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Prompt Studio">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Generador profesional de prompts para edición de fotos de influencer">
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --deep: #0e0e0e;
+    --card: #141414;
+    --border: #2a2a2a;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dim: #7a6030;
+    --white: #f5f0e8;
+    --muted: #888;
+    --accent: #c9a84c;
+    --rose: #c94c7a;
+    --rose-dim: #7a304a;
+    --blue: #4c8ac9;
+    --green: #4ca87a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  header {
+    text-align: center;
+    padding: 60px 20px 40px;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .header-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    letter-spacing: 6px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 96px);
+    letter-spacing: 8px;
+    line-height: 0.9;
+    background: linear-gradient(135deg, var(--white) 0%, var(--gold-light) 50%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 18px;
+    color: var(--muted);
+    margin-top: 12px;
+    letter-spacing: 2px;
+  }
+
+  .header-badges {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .header-badge {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+  }
+
+  .container {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 32px;
+  }
+
+  @media (max-width: 1000px) { .container { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .panel-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .panel-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .panel-body { padding: 24px; }
+
+  .section-label {
+    font-size: 9px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section-label.rose { color: var(--rose-dim); }
+  .section-label.blue { color: #304a7a; }
+  .section-label.green { color: #2a5a40; }
+
+  select, textarea {
+    width: 100%;
+    background: var(--deep);
+    border: 1px solid var(--border);
+    color: var(--white);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 300;
+    padding: 10px 14px;
+    border-radius: 2px;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+    margin-bottom: 16px;
+    cursor: pointer;
+  }
+
+  select:focus, textarea:focus { border-color: var(--gold); }
+  select option { background: var(--deep); color: var(--white); }
+
+  .select-wrapper {
+    position: relative;
+    margin-bottom: 16px;
+  }
+
+  .select-wrapper select {
+    margin-bottom: 0;
+    padding-right: 36px;
+  }
+
+  .select-wrapper::after {
+    content: '▾';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    pointer-events: none;
+    font-size: 12px;
+  }
+
+  .tags-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .tag {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 1px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--muted);
+    background: transparent;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  .tag:hover { border-color: var(--gold-dim); color: var(--gold-light); }
+  .tag.active { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.08); }
+
+  .tag.rose-tag:hover { border-color: var(--rose-dim); color: #e87aab; }
+  .tag.rose-tag.active { border-color: var(--rose); color: var(--rose); background: rgba(201,76,122,0.08); }
+
+  .tag.blue-tag:hover { border-color: #304a7a; color: #7aaae8; }
+  .tag.blue-tag.active { border-color: var(--blue); color: var(--blue); background: rgba(76,138,201,0.08); }
+
+  .tag.green-tag:hover { border-color: #2a5a40; color: #7ae8b4; }
+  .tag.green-tag.active { border-color: var(--green); color: var(--green); background: rgba(76,168,122,0.08); }
+
+  .btn-generate {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+    border: none;
+    color: var(--black);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 5px;
+    cursor: pointer;
+    transition: all 0.3s;
+    border-radius: 2px;
+    margin-top: 8px;
+  }
+
+  .btn-generate:hover {
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    transform: translateY(-1px);
+    box-shadow: 0 8px 30px rgba(201,168,76,0.3);
+  }
+
+  .btn-generate:active { transform: translateY(0); }
+
+  .prompt-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    animation: fadeIn 0.4s ease forwards;
+    opacity: 0;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .prompt-card-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(201,168,76,0.04);
+  }
+
+  .prompt-angle {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: var(--gold);
+  }
+
+  .prompt-badge {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+  }
+
+  .prompt-text {
+    padding: 20px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    line-height: 1.8;
+    color: #d4cfc6;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .prompt-actions {
+    padding: 12px 20px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-copy {
+    padding: 8px 18px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    border-radius: 1px;
+  }
+
+  .btn-copy:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-copy.copied { border-color: #5a9a5a; color: #5a9a5a; }
+
+  .btn-regenerate {
+    padding: 8px 18px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    border-radius: 1px;
+  }
+
+  .btn-regenerate:hover { border-color: var(--gold-dim); color: var(--gold-light); }
+
+  .saved-list {
+    max-height: 400px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .saved-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .saved-item:hover { background: rgba(201,168,76,0.05); }
+  .saved-item-title { font-size: 11px; letter-spacing: 1px; color: var(--white); }
+  .saved-item-meta { font-size: 9px; color: var(--muted); margin-top: 2px; }
+
+  .btn-delete {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 6px;
+    transition: color 0.2s;
+  }
+  .btn-delete:hover { color: #c05050; }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.3; }
+  .empty-text { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 16px; }
+
+  .actions-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .btn-action {
+    padding: 10px 20px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    border-radius: 1px;
+  }
+
+  .btn-action:hover { border-color: var(--gold-dim); color: var(--gold-light); }
+  .btn-action.primary { border-color: var(--gold); color: var(--gold); }
+
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .tab {
+    padding: 12px 20px;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    margin-bottom: -1px;
+  }
+
+  .tab:hover { color: var(--white); }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .gold-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    margin: 16px 0;
+  }
+
+  .rose-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--rose-dim), transparent);
+    margin: 16px 0;
+  }
+
+  .count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid var(--gold-dim);
+    border-radius: 50%;
+    font-size: 10px;
+    color: var(--gold);
+    margin-left: 8px;
+  }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
+
+  .category-pill {
+    display: inline-block;
+    font-size: 8px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border: 1px solid var(--border);
+    color: var(--gold-dim);
+    margin-bottom: 8px;
+  }
+
+  .model-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .model-option {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .model-option:hover { border-color: var(--gold-dim); }
+  .model-option.active { border-color: var(--gold); background: rgba(201,168,76,0.06); }
+  .model-option-name { font-size: 10px; letter-spacing: 2px; color: var(--white); font-family: 'Montserrat', sans-serif; }
+  .model-option-desc { font-size: 9px; color: var(--muted); margin-top: 3px; font-family: 'Cormorant Garamond', serif; font-style: italic; }
+
+  .intensity-bar {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+    align-items: center;
+  }
+  .intensity-label { font-size: 9px; letter-spacing: 2px; color: var(--muted); margin-right: 4px; text-transform: uppercase; }
+  .intensity-dot {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: var(--muted);
+    font-family: 'Montserrat', sans-serif;
+  }
+  .intensity-dot.active { background: rgba(201,168,76,0.2); border-color: var(--gold); color: var(--gold); }
+  .intensity-dot.rose.active { background: rgba(201,76,122,0.2); border-color: var(--rose); color: var(--rose); }
+
+
+  /* PWA Install Banner */
+  #pwa-banner {
+    display: none;
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #141414, #1a1a1a);
+    border: 1px solid var(--gold);
+    padding: 16px 24px;
+    z-index: 9999;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.8), 0 0 0 1px rgba(201,168,76,0.1);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: 420px;
+    width: calc(100% - 32px);
+    border-radius: 2px;
+    animation: slideUp 0.4s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+  #pwa-banner.hidden { display: none !important; }
+  .pwa-icon {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--gold-dim);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+  .pwa-text { flex: 1; }
+  .pwa-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 3px;
+    color: var(--gold);
+  }
+  .pwa-sub {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .pwa-actions { display: flex; gap: 8px; flex-shrink: 0; }
+  .btn-pwa-install {
+    padding: 8px 16px;
+    background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+    border: none;
+    color: var(--black);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border-radius: 1px;
+    white-space: nowrap;
+  }
+  .btn-pwa-install:hover { background: linear-gradient(135deg, var(--gold), var(--gold-light)); }
+  .btn-pwa-dismiss {
+    padding: 8px 10px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 1px;
+  }
+  .btn-pwa-dismiss:hover { border-color: var(--gold-dim); color: var(--white); }
+
+  /* Offline indicator */
+  #offline-bar {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: #3a2a10;
+    border-bottom: 1px solid var(--gold-dim);
+    text-align: center;
+    padding: 8px;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    font-family: 'Montserrat', sans-serif;
+    z-index: 9998;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 600px) {
+    .container { padding: 16px; }
+    h1 { font-size: 48px; }
+    .model-selector { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">✦ Generador Profesional de Prompts ✦</div>
+  <h1>INFLUENCER<br>PROMPT STUDIO</h1>
+  <div class="header-sub">Mediterranean / Latina Model — Professional Prompt Generator</div>
+  <div class="header-badges">
+    <span class="header-badge">Elegante</span>
+    <span class="header-badge">Sensual</span>
+    <span class="header-badge">Deportivo</span>
+    <span class="header-badge">Casual</span>
+    <span class="header-badge">Lencería</span>
+    <span class="header-badge">Nacional & Internacional</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- LEFT: Controls -->
+  <div style="display:flex;flex-direction:column;gap:20px;">
+
+    <!-- PANEL 01 - Model -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-number">01</div>
+        <div class="panel-title">Modelo Base</div>
+      </div>
+      <div class="panel-body">
+        <div class="section-label">Perfil del modelo</div>
+        <div class="model-selector" id="modelSelector">
+          <div class="model-option active" data-model="mediterranean" onclick="selectModel(this)">
+            <div class="model-option-name">Mediterránea</div>
+            <div class="model-option-desc">Tez canela, ojos ámbar</div>
+          </div>
+          <div class="model-option" data-model="latina" onclick="selectModel(this)">
+            <div class="model-option-name">Latina</div>
+            <div class="model-option-desc">Tez morena dorada</div>
+          </div>
+          <div class="model-option" data-model="europea" onclick="selectModel(this)">
+            <div class="model-option-name">Europea</div>
+            <div class="model-option-desc">Tez clara, ojos claros</div>
+          </div>
+          <div class="model-option" data-model="asiatica" onclick="selectModel(this)">
+            <div class="model-option-name">Asiática</div>
+            <div class="model-option-desc">Tez porcelana, exótica</div>
+          </div>
+        </div>
+
+        <div class="gold-divider"></div>
+
+        <div class="section-label">Edad visual</div>
+        <div class="select-wrapper">
+          <select id="ageSelect">
+            <option value="early 20s, fresh youthful face">20–24 años</option>
+            <option value="mid-20s, refined features">25–29 años</option>
+            <option value="early 30s, confident mature beauty" selected>30–34 años</option>
+            <option value="mid-30s, powerful glamour">35–39 años</option>
+            <option value="mid-40s, timeless elegant beauty">40–45 años</option>
+          </select>
+        </div>
+
+        <div class="section-label">Expresión facial</div>
+        <div class="tags-grid">
+          <div class="tag active" data-group="expression" data-val="intense direct gaze into camera lens">Intensa directa</div>
+          <div class="tag" data-group="expression" data-val="soft seductive half-smile, slightly parted lips">Seductora suave</div>
+          <div class="tag" data-group="expression" data-val="confident powerful gaze, slight smirk">Segura poderosa</div>
+          <div class="tag" data-group="expression" data-val="playful slight smile, eyes sparkling">Juguetona</div>
+          <div class="tag" data-group="expression" data-val="mysterious gaze slightly downward">Misteriosa</div>
+          <div class="tag" data-group="expression" data-val="laughing naturally, candid joy">Riendo natural</div>
+          <div class="tag" data-group="expression" data-val="serious editorial cold expression">Editorial fría</div>
+          <div class="tag" data-group="expression" data-val="dreamy distant gaze not at camera">Soñadora</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 02 - Pose & Angle -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-number">02</div>
+        <div class="panel-title">Ángulo, Pose & Gesto</div>
+      </div>
+      <div class="panel-body">
+
+        <div class="section-label">Ángulo de cámara</div>
+        <div class="tags-grid" id="angleTags">
+          <div class="tag active" data-group="angle" data-val="Full body frontal">Frontal</div>
+          <div class="tag" data-group="angle" data-val="Three-quarter angle">Tres cuartos</div>
+          <div class="tag" data-group="angle" data-val="Full body back view">Espalda</div>
+          <div class="tag" data-group="angle" data-val="Side profile">Perfil lateral</div>
+          <div class="tag" data-group="angle" data-val="Close-up face and bust">Close-up busto</div>
+          <div class="tag" data-group="angle" data-val="45 degree diagonal">45° diagonal</div>
+          <div class="tag" data-group="angle" data-val="Walking dynamic pose">Caminando</div>
+          <div class="tag" data-group="angle" data-val="Seated pose">Sentada</div>
+          <div class="tag" data-group="angle" data-val="Leaning against wall">Apoyada pared</div>
+          <div class="tag" data-group="angle" data-val="Looking over shoulder">Over shoulder</div>
+          <div class="tag" data-group="angle" data-val="Low angle upward shot">Contrapicado</div>
+          <div class="tag" data-group="angle" data-val="High angle downward shot">Picado alto</div>
+          <div class="tag" data-group="angle" data-val="Lying down reclining pose">Recostada</div>
+          <div class="tag" data-group="angle" data-val="Crouching low pose">Agachada</div>
+          <div class="tag" data-group="angle" data-val="Stairs ascending pose">En escaleras</div>
+        </div>
+
+        <div class="gold-divider"></div>
+
+        <div class="section-label">Gesto de manos</div>
+        <div class="tags-grid" id="gestureTags">
+          <div class="tag" data-group="gesture" data-val="one hand resting on hip, elbow out">Mano en cadera</div>
+          <div class="tag active" data-group="gesture" data-val="both hands on hips, powerful stance">Ambas en caderas</div>
+          <div class="tag" data-group="gesture" data-val="one hand gently touching her own neck and collarbone">Toca cuello</div>
+          <div class="tag" data-group="gesture" data-val="fingers running slowly through hair">Mano en pelo</div>
+          <div class="tag" data-group="gesture" data-val="arms crossed elegantly below bust">Brazos cruzados</div>
+          <div class="tag" data-group="gesture" data-val="one finger lightly touching lower lip">Toca labios</div>
+          <div class="tag" data-group="gesture" data-val="hands clasped loosely in front">Manos unidas</div>
+          <div class="tag" data-group="gesture" data-val="reaching one arm upward stretching">Brazo extendido</div>
+          <div class="tag" data-group="gesture" data-val="holding luxury bag or clutch with both hands">Sujeta bolso</div>
+          <div class="tag" data-group="gesture" data-val="hands framing face from sides softly">Enmarca cara</div>
+          <div class="tag" data-group="gesture" data-val="finger hooked in waistband of pants">Dedo en cintura</div>
+          <div class="tag" data-group="gesture" data-val="arms relaxed at sides, palms open slightly">Brazos caídos</div>
+        </div>
+
+        <div class="gold-divider"></div>
+
+        <div class="section-label">Posición corporal</div>
+        <div class="tags-grid">
+          <div class="tag active" data-group="bodypos" data-val="weight shifted to one hip, accentuating curves">Cadera desviada</div>
+          <div class="tag" data-group="bodypos" data-val="perfectly upright posture, shoulders back">Erguida recta</div>
+          <div class="tag" data-group="bodypos" data-val="slight forward lean toward camera, intimate distance">Inclinada al frente</div>
+          <div class="tag" data-group="bodypos" data-val="arched back subtly, chest forward">Espalda arqueada</div>
+          <div class="tag" data-group="bodypos" data-val="one leg crossed in front of the other">Pierna cruzada</div>
+          <div class="tag" data-group="bodypos" data-val="leg raised on a step or ledge, relaxed dynamic">Pierna elevada</div>
+          <div class="tag" data-group="bodypos" data-val="body twisted at torso, hips one way face another">Torsión del torso</div>
+          <div class="tag" data-group="bodypos" data-val="kneeling or sitting on heels gracefully">De rodillas</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PANEL 03 - Outfit -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-number">03</div>
+        <div class="panel-title">Outfit & Estilo</div>
+      </div>
+      <div class="panel-body">
+
+        <div class="section-label">Categoría de outfit</div>
+        <div class="select-wrapper">
+          <select id="outfitSelect">
+            <optgroup label="── ELEGANTE / HAUTE COUTURE ──">
+              <option value="floor-length sleek black satin gown with off-shoulder neckline and long slit revealing one leg, black stiletto heels">Vestido negro satinado largo — off shoulder</option>
+              <option value="white tailored structured blazer dress, single-button closure, barely covering upper thighs, nude pointed heels">Blazer-vestido blanco estructurado</option>
+              <option value="deep emerald green silk slip dress, spaghetti straps, bias cut hugging every curve, barely-there sandals">Vestido slip verde esmeralda</option>
+              <option value="black tuxedo blazer worn as dress with nothing underneath visible, black belt cinching waist, black stilettos">Tuxedo blazer como vestido</option>
+              <option value="burgundy velvet strapless gown with structured boning bodice and full floor-length skirt">Vestido borgoña terciopelo strapless</option>
+              <option value="black mini skirt mid-thigh and fitted white button-up shirt tucked in, black pointed stilettos">Falda negra + camisa blanca clásica</option>
+              <option value="black satin fashion corset with boning details, paired with tailored high-waist wide-leg black trousers, stiletto heels">Corsé satinado + palazzo negro</option>
+              <option value="crystal-embellished mini bodycon dress catching the light, with thin straps, barely covering upper thighs">Mini vestido cristales brillantes</option>
+              <option value="asymmetric one-shoulder draped cobalt blue dress, floor length, gathered at hip">Vestido cobalt azul drapeado</option>
+              <option value="black feather-trim robe over barely visible black bodysuit, open flowing, dramatic">Bata plumas negras dramática</option>
+            </optgroup>
+            <optgroup label="── SENSUAL / NOCTURNO ──">
+              <option value="tight red floor-length gown with thigh-high slit and deeply plunging neckline, red stiletto heels">Vestido rojo largo con abertura profunda</option>
+              <option value="gold sequin micro-mini bodycon dress, deep V neckline front and back, gold strap heels">Mini vestido dorado lentejuelas micro</option>
+              <option value="black velvet bodysuit with deep neckline, sheer black wide-leg palazzo trousers, black stiletto heels">Body terciopelo + palazzo transparente</option>
+              <option value="strapless black bustier dress with structured boning, mid-thigh hem, black stiletto heels">Bustier negro corto estructurado</option>
+              <option value="sheer black mesh long-sleeve bodysuit, high-waist black tailored trousers, barely visible beneath lights">Body mesh negro + pantalón negro</option>
+              <option value="silver liquid metallic halter mini dress, barely covering upper thighs, silver heels">Mini vestido metálico plateado</option>
+              <option value="deep red velvet slip dress mid-thigh, thin straps, low back revealing to waist">Vestido rojo terciopelo espalda baja</option>
+              <option value="all-black latex-look bodycon mini dress, long sleeves, plunging neckline, stilettos">Mini latex negro plunging</option>
+            </optgroup>
+            <optgroup label="── LENCERÍA / ÍNTIMO ──">
+              <option value="black luxury lace balconette bra with delicate floral lace pattern, matching high-waist black lace panties, black garter belt with 6 black satin suspender straps, sheer black silk stockings with seam at back, black pointed stilettos">Conjunto lencería negra completo + liguero</option>
+              <option value="ivory silk and lace corset-style bodysuit with boning, high-cut sides, thin straps, nude stilettos">Corsé bodysuit marfil seda + encaje</option>
+              <option value="deep red satin slip nightgown mid-thigh, lace trim at hem and bust, spaghetti straps, bare feet or satin heels">Negligé rojo satinado encaje</option>
+              <option value="blush pink sheer chiffon robe worn open, matching blush lace bralette and high-cut lace panties beneath, bare feet">Robe chiffon rosa + lencería blush</option>
+              <option value="black satin structured basque corset with lace panels, matching black silk shorts, black silk stockings, bare or heeled mules">Basque corset negro satinado + medias</option>
+              <option value="white cotton oversized button-down shirt open from mid-chest, nothing visible underneath except bare skin, bare legs, bare feet">Camisa blanca abierta — minimal</option>
+              <option value="black sheer lace bodysuit see-through with strategic lace placement, worn as statement piece with black stiletto mules">Bodysuit encaje negro see-through</option>
+              <option value="red satin bra and matching high-waist satin panties with ruched detail, simple and powerful, bare or stilettos">Conjunto satin rojo — clásico sensual</option>
+            </optgroup>
+            <optgroup label="── CASUAL CHIC ──">
+              <option value="fitted beige trench coat worn open over a white form-fitting bodysuit, dark skinny jeans, nude stiletto heels">Trench beige + bodysuit blanco</option>
+              <option value="oversized cream-white blazer, black lace bralette visible underneath, tailored black high-waist shorts, stiletto mules">Blazer crema + bralette negro</option>
+              <option value="black leather jacket, white fitted crop top, high-waist black jeans, black ankle boots">Chaqueta cuero + crop top blanco</option>
+              <option value="fitted white t-shirt tucked into high-waist camel wide-leg trousers, white sneakers, minimal jewelry">T-shirt + palazzo camel casual</option>
+              <option value="navy blue boiler suit jumpsuit, half unzipped showing bare décolleté, white sneakers, sunglasses">Boiler suit navy — unzipped</option>
+              <option value="black ribbed turtleneck sweater, high-waist beige tailored trousers, black loafers">Turtleneck negro + trousers beige</option>
+              <option value="cropped white linen blazer, matching high-waist white linen shorts, tan sandals, vacation chic">Co-ord linen blanco verano</option>
+              <option value="vintage-wash high-waist denim shorts, fitted white tank top, white sneakers, casual summer">Denim shorts + tank top verano</option>
+            </optgroup>
+            <optgroup label="── DEPORTIVO / ATHLEISURE ──">
+              <option value="black high-waist performance leggings with side mesh panel, matching black sports bra with thin straps, white chunky sneakers">Leggings negros + sports bra negro</option>
+              <option value="rose gold metallic high-waist gym leggings, matching crop sports top, white running shoes">Conjunto gym rose gold metallic</option>
+              <option value="white fitted yoga leggings, white seamless sports bra, bare feet or white sneakers, yoga mat nearby">Yoga white seamless outfit</option>
+              <option value="electric blue compression gym tights, matching electric blue sports bra, black trainers, sporty confident">Conjunto azul eléctrico gym</option>
+              <option value="black oversized hoodie over black biker shorts, white chunky sneakers, casual sporty street">Hoodie negro + biker shorts street">
+              <option value="olive green cargo pants, fitted black sports bra, white sneakers, urban sporty">Cargo verde + sports bra urban</option>
+              <option value="tennis white mini skirt pleated and white racerback sports top, white tennis shoes">Outfit tenis blanco clásico</option>
+              <option value="black fitted crop zip-up jacket, black high-waist leggings, black running shoes, sleek athletic">Zip-up crop jacket athletic negro</option>
+            </optgroup>
+            <optgroup label="── PLAYA / RESORT ──">
+              <option value="barely-there string bikini in vivid cobalt blue, minimal triangles, simple strings, beach sand background">String bikini azul cobalto mínimo</option>
+              <option value="black high-waist bikini bottom, matching black underwire bikini top, golden accessories">Bikini negro high-waist clásico</option>
+              <option value="white crochet bikini cover-up dress worn over white bikini, resort luxury beach">Vestido crochet blanco resort</option>
+              <option value="leopard print string bikini, straw hat, gold jewelry, beach editorial">Bikini leopard print + accesorios</option>
+              <option value="sheer white sarong tied at hip over minimal white bikini, barefoot, sand, golden light">Pareo blanco + bikini blanco</option>
+              <option value="deep bronze one-piece high-cut swimsuit with plunging V neckline, beach editorial">One-piece bronce V plunge editorial</option>
+            </optgroup>
+            <optgroup label="── PERSONALIZADO ──">
+              <option value="custom">✦ Outfit personalizado...</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div id="customOutfitBox" style="display:none;">
+          <textarea id="customOutfit" placeholder="Describe el outfit en detalle (tela, color, corte, longitud, calzado)..." style="height:80px;resize:vertical;"></textarea>
+        </div>
+
+        <div class="gold-divider"></div>
+
+        <div class="section-label">Accesorios</div>
+        <div class="tags-grid" id="accessoryTags">
+          <div class="tag active" data-group="accessory" data-val="black pointed-toe stiletto heels 12cm">Tacones negros</div>
+          <div class="tag" data-group="accessory" data-val="nude pointed stiletto heels">Tacones nude</div>
+          <div class="tag" data-group="accessory" data-val="strappy gold sandal heels">Sandalias doradas</div>
+          <div class="tag" data-group="accessory" data-val="black thigh-high silk stockings with lace tops and black garter belt with suspender straps">Liguero + medias</div>
+          <div class="tag" data-group="accessory" data-val="sheer nude seamed stockings">Medias veladas costura</div>
+          <div class="tag" data-group="accessory" data-val="delicate silver chain necklace and small diamond stud earrings">Collar plata + aretes</div>
+          <div class="tag" data-group="accessory" data-val="long gold chandelier drop earrings and matching gold cuff bracelet">Aretes chandelier dorados</div>
+          <div class="tag" data-group="accessory" data-val="layered delicate gold chain necklaces, multiple lengths">Collares cadena multicapa</div>
+          <div class="tag" data-group="accessory" data-val="small black structured luxury handbag">Bolso negro estructurado</div>
+          <div class="tag" data-group="accessory" data-val="black leather clutch bag">Clutch cuero negro</div>
+          <div class="tag" data-group="accessory" data-val="black elbow-length satin gloves">Guantes negros largos</div>
+          <div class="tag" data-group="accessory" data-val="lustrous pearl necklace single strand">Collar perlas clásico</div>
+          <div class="tag" data-group="accessory" data-val="oversized designer sunglasses black frame">Gafas oversized negras</div>
+          <div class="tag" data-group="accessory" data-val="wide brim black hat tipped slightly forward">Sombrero ala negra</div>
+          <div class="tag" data-group="accessory" data-val="delicate thin ankle bracelet gold">Tobillera dorada</div>
+          <div class="tag" data-group="accessory" data-val="diamond tennis bracelet sparkle">Pulsera diamantes</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PANEL 04 - Location -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-number">04</div>
+        <div class="panel-title">Locación</div>
+      </div>
+      <div class="panel-body">
+
+        <div class="section-label">Locación</div>
+        <div class="select-wrapper">
+          <select id="locationSelect">
+
+            <optgroup label="── INTERIORES LUJOSOS ──">
+              <option value="dark luxury boutique hotel room with warm amber accent lights, unmade king bed with charcoal linen, moody atmosphere">Hotel boutique — habitación oscura</option>
+              <option value="moody boutique hotel corridor with dark embossed wallpaper and dim brass wall sconces casting warm pools of golden light">Hotel boutique — corredor dorado</option>
+              <option value="grand marble staircase with ornate wrought-iron gold bannister, architectural grandeur">Escalera mármol clásica</option>
+              <option value="sleek modern penthouse, floor-to-ceiling glass walls, city skyline view, minimal furniture in whites and blacks">Penthouse moderno — vista ciudad</option>
+              <option value="high-end fashion photography studio, seamless paper background, professional studio lighting, clean white">Estudio fotográfico profesional</option>
+              <option value="dark dramatic photography studio, single hard key light, deep shadows, chiaroscuro setup">Estudio dramático oscuro</option>
+              <option value="luxurious all-white marble bathroom, free-standing bathtub, ambient golden candlelight everywhere, steam">Baño mármol blanco con velas</option>
+              <option value="opulent classic boudoir room, velvet chaise longue, baroque gold mirror, ornate decor, warm light">Boudoir clásico opulento</option>
+              <option value="glass-walled skyscraper office at night, city lights below, dark leather chair, power executive">Oficina rascacielos nocturna</option>
+              <option value="luxury apartment living room, fireplace lit, plush cream sofa, warm amber light, intimate">Sala de estar lujosa con chimenea</option>
+            </optgroup>
+
+            <optgroup label="── EXTERIORES INTERNACIONALES ──">
+              <option value="luxury rooftop terrace at night, city skyline bokeh lights, warm glow, romantic">Rooftop nocturno — ciudad</option>
+              <option value="cobblestone narrow street in Paris, France, warm golden afternoon light, blur of boutiques behind">Calle adoquín — París Francia</option>
+              <option value="iconic bridge over the Seine river Paris, romantic soft light, city hazy behind">Puente Sena — París romántico</option>
+              <option value="luxury yacht deck at golden hour sunset, Mediterranean sea sapphire blue, Côte d'Azur">Yate lujoso — Mediterráneo</option>
+              <option value="Amalfi Coast terrace overlooking cliffside colorful houses and turquoise sea, Italy">Terraza Amalfi — Italia</option>
+              <option value="infinity pool edge luxury resort in Bali, lush green jungle beyond, dawn mist">Piscina infinita — Bali</option>
+              <option value="streets of Santorini Greece, white cubic architecture, famous blue domes, golden hour">Calles de Santorini — Grecia</option>
+              <option value="luxury villa private garden in Tuscany, cypress trees, rolling hills at sunset, golden wheat">Villa Toscana — Italia campo</option>
+              <option value="New York City rooftop, iconic Manhattan skyline behind, nighttime, neon lights bokeh">Rooftop Manhattan — Nueva York</option>
+              <option value="Dubai downtown skyscrapers Burj Khalifa behind at dusk, twilight blue hour, ultra modern">Downtown Dubái — Burj Khalifa</option>
+              <option value="London streets in rain, red telephone box nearby, cobblestone, moody grey atmosphere">Calles Londres — lluvia gris</option>
+              <option value="Monaco grand casino steps, French Riviera glamour, luxury cars blurred behind">Mónaco Casino — Riviera Francesa</option>
+              <option value="Tokyo neon streets at night, Shinjuku district, glowing kanji signs, rain on pavement">Calles Tokio — neon nocturno</option>
+              <option value="Barcelona Gothic Quarter, medieval stone arches, warm amber street lights, night">Barrio Gótico — Barcelona España</option>
+              <option value="Mykonos whitewashed village Greece, bougainvillea pink flowers, blue sky">Mykonos pueblo blanco — Grecia</option>
+              <option value="Ibiza cliffside sunset bar, Mediterranean behind, vivid orange purple sky, magical">Ibiza atardecer — acantilado</option>
+            </optgroup>
+
+            <optgroup label="── LOCACIONES NACIONALES LATAM ──">
+              <option value="Cartagena de Indias Colombia, colorful colonial buildings, tropical flowers, golden afternoon heat">Cartagena de Indias — Colombia</option>
+              <option value="historic Mexico City Reforma Avenue at dusk, urban editorial, blue hour">Ciudad de México — Reforma al atardecer</option>
+              <option value="Buenos Aires Palermo neighborhood street, European-style architecture, warm afternoon sun">Buenos Aires Palermo — Argentina</option>
+              <option value="Cancún luxury beach resort, Caribbean turquoise sea, white sand, tropical perfection">Cancún resort — Caribe</option>
+              <option value="Medellín Colombia, modern cable car station, city panorama behind, urban editorial">Medellín panorama — Colombia</option>
+              <option value="Bogotá rooftop bar, Monserrate mountain behind, twilight city lights, editorial">Bogotá rooftop — Colombia</option>
+              <option value="Lima Miraflores cliffside park, Pacific Ocean far below, warm light, upscale Lima">Lima Miraflores — Perú océano</option>
+              <option value="Tulum Mexico, jungle cenote with crystal water, ancient Mayan ruins, raw natural beauty">Tulum cenote — México selva</option>
+              <option value="Montevideo Rambla waterfront, Río de la Plata, golden hour, promenade editorial">Montevideo Rambla — Uruguay</option>
+              <option value="Santiago Chile Vitacura upscale district, Andes mountains behind with snow caps">Santiago Vitacura — Chile Andes</option>
+            </optgroup>
+
+            <optgroup label="── NATURALEZA & EXTERIORES ──">
+              <option value="private villa garden at night, warm string lights draped through lush tropical greenery, intimate">Villa jardín tropical nocturno</option>
+              <option value="white sand beach at golden magic hour, calm turquoise water, no one around, paradise">Playa blanca — magic hour</option>
+              <option value="rocky coastal cliffs at sunrise, waves crashing below, dramatic nature, editorial power">Acantilados al amanecer</option>
+              <option value="mountain pine forest, morning mist filtering through trees, green dappled light, ethereal">Bosque pinos — niebla mañana</option>
+              <option value="lavender fields in bloom Provence France, purple horizon, soft golden afternoon">Campos lavanda — Provenza</option>
+              <option value="open desert at sunset, warm amber dunes, vast empty horizon, golden hour">Desierto dunas — atardecer</option>
+            </optgroup>
+
+            <optgroup label="── PERSONALIZADO ──">
+              <option value="custom">✦ Locación personalizada...</option>
+            </optgroup>
+
+          </select>
+        </div>
+
+        <div id="customLocationBox" style="display:none;">
+          <textarea id="customLocation" placeholder="Describe la locación en detalle (lugar, hora del día, ambiente, luz natural...)..." style="height:70px;resize:vertical;"></textarea>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PANEL 05 - Lighting & Style -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-number">05</div>
+        <div class="panel-title">Luz, Mood & Estilo Fotográfico</div>
+      </div>
+      <div class="panel-body">
+
+        <div class="section-label">Iluminación & Mood</div>
+        <div class="tags-grid" id="moodTags">
+          <div class="tag active" data-group="mood" data-val="dark moody cinematic lighting with deep shadows and warm amber highlights, Rembrandt-style">Dark & Moody Cinemático</div>
+          <div class="tag" data-group="mood" data-val="soft diffused professional studio lighting, even flattering light, clean shadows">Studio Soft Profesional</div>
+          <div class="tag" data-group="mood" data-val="warm rich golden hour sunlight, sun low on horizon, long soft shadows, magical warmth">Golden Hour Dorado</div>
+          <div class="tag" data-group="mood" data-val="dramatic chiaroscuro lighting, extreme contrast, single hard light source, noir">Chiaroscuro Noir</div>
+          <div class="tag" data-group="mood" data-val="cool blue-toned night lighting with vibrant neon pink and teal reflections, cyberpunk glow">Neon Night Urbano</div>
+          <div class="tag" data-group="mood" data-val="warm intimate romantic candlelight, hundreds of small candles, golden soft flickering">Candlelight Íntimo</div>
+          <div class="tag" data-group="mood" data-val="bright clean editorial natural daylight, overcast soft light, neutral tones">Daylight Editorial Clean</div>
+          <div class="tag" data-group="mood" data-val="blue hour twilight, just after sunset, deep blue sky, ambient city glow">Blue Hour Crepúsculo</div>
+          <div class="tag" data-group="mood" data-val="bright white high-key lighting, overexposed editorial, airy ethereal">High Key Etéreo</div>
+          <div class="tag" data-group="mood" data-val="dramatic backlit silhouette, strong light source behind, rim-lit edges">Backlit Contraluz</div>
+          <div class="tag" data-group="mood" data-val="warm tropical golden natural light, lush green bokeh, paradise">Tropical Natural</div>
+          <div class="tag" data-group="mood" data-val="rainy night reflective wet surfaces, streaks of light on pavement, cinematic melancholy">Lluvia Nocturna</div>
+        </div>
+
+        <div class="gold-divider"></div>
+
+        <div class="section-label">Estilo Fotográfico</div>
+        <div class="tags-grid" id="styleTags">
+          <div class="tag active" data-group="style" data-val="Vogue Italia editorial fashion photography, anamorphic lens, film grain, cinematic 4K ultra detail">Vogue Italia Editorial</div>
+          <div class="tag" data-group="style" data-val="Instagram luxury influencer professional content, sharp 4K, aspirational lifestyle">Influencer Luxury Content</div>
+          <div class="tag" data-group="style" data-val="high fashion lookbook photography, vintage film grain, artistic bokeh, medium format feel">Lookbook Fashion Film</div>
+          <div class="tag" data-group="style" data-val="cinematic movie still, anamorphic widescreen, lens flare, shallow depth of field">Cinematic Movie Still</div>
+          <div class="tag" data-group="style" data-val="luxury brand campaign photography, perfectly polished, aspirational, billboard quality">Luxury Brand Campaign</div>
+          <div class="tag" data-group="style" data-val="intimate boudoir photography, soft diffused light, romantic, personal, editorial">Boudoir Editorial</div>
+          <div class="tag" data-group="style" data-val="sports editorial photography, motion blur, dynamic energy, Nike campaign style">Sports Campaign Editorial</div>
+          <div class="tag" data-group="style" data-val="raw street editorial photography, documentary feel, candid natural moment, urban">Street Editorial Urbano</div>
+          <div class="tag" data-group="style" data-val="fine art photography, painterly light, museum quality, timeless masterpiece">Fine Art Photography</div>
+          <div class="tag" data-group="style" data-val="swimwear resort catalog photography, bright tropical light, vacation perfection">Resort Swimwear Catalog</div>
+        </div>
+
+        <div class="gold-divider"></div>
+
+        <div class="section-label">Calidad técnica</div>
+        <div class="tags-grid">
+          <div class="tag active" data-group="quality" data-val="photorealistic, 8K ultra high resolution, shot on Sony A7R V with 85mm f/1.4 lens">8K — Sony 85mm</div>
+          <div class="tag" data-group="quality" data-val="photorealistic, medium format feel, Hasselblad quality, incredible skin texture detail">Medium Format — Hasselblad</div>
+          <div class="tag" data-group="quality" data-val="photorealistic, 4K, shot on Canon EOS R5, 50mm f/1.2, perfect sharpness">4K — Canon 50mm</div>
+          <div class="tag" data-group="quality" data-val="photorealistic, film analog look, Kodak Portra 400 grain, 35mm film photography">Film — Kodak Portra 400</div>
+          <div class="tag" data-group="quality" data-val="photorealistic, ultra sharp commercial quality, retouched skin, perfect lighting ratios">Commercial Retouched</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PANEL 06 - Count & Generate -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-number">06</div>
+        <div class="panel-title">Cantidad & Opciones</div>
+      </div>
+      <div class="panel-body">
+
+        <div class="section-label">Cantidad de prompts</div>
+        <div class="select-wrapper">
+          <select id="countSelect">
+            <option value="1">1 prompt</option>
+            <option value="2">2 prompts</option>
+            <option value="3">3 prompts</option>
+            <option value="4" selected>4 prompts</option>
+            <option value="6">6 prompts</option>
+            <option value="8">8 prompts</option>
+            <option value="10">10 prompts</option>
+          </select>
+        </div>
+
+        <div class="section-label">Idioma del prompt</div>
+        <div class="tags-grid">
+          <div class="tag active" data-group="lang" data-val="en">Inglés (recomendado)</div>
+          <div class="tag" data-group="lang" data-val="es">Español</div>
+        </div>
+
+        <div class="gold-divider"></div>
+
+        <button class="btn-generate" onclick="generatePrompts()">✦ GENERAR PROMPTS ✦</button>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: Output -->
+  <div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('generated')">Generados</div>
+      <div class="tab" onclick="switchTab('saved')">Guardados <span class="count-badge" id="savedCount">0</span></div>
+    </div>
+
+    <div class="tab-content active" id="tab-generated">
+      <div class="actions-bar" id="actionsBar" style="display:none;">
+        <button class="btn-action primary" onclick="copyAll()">Copiar todos</button>
+        <button class="btn-action" onclick="saveAll()">Guardar todos</button>
+        <button class="btn-action" onclick="exportCurrent()">Exportar .txt</button>
+        <button class="btn-action" onclick="clearOutput()">Limpiar</button>
+      </div>
+      <div id="outputContainer">
+        <div class="empty-state">
+          <div class="empty-icon">✦</div>
+          <div class="empty-text">Configura los parámetros y genera tus primeros prompts profesionales</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-saved">
+      <div class="actions-bar">
+        <button class="btn-action" onclick="clearSaved()">Limpiar guardados</button>
+        <button class="btn-action" onclick="exportSaved()">Exportar .txt</button>
+      </div>
+      <div id="savedContainer">
+        <div class="empty-state">
+          <div class="empty-icon">♡</div>
+          <div class="empty-text">Tus prompts guardados aparecerán aquí</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ─── MODEL BASES ─────────────────────────────────────────────────────────────
+
+const MODEL_BASES = {
+  mediterranean: `Photorealistic professional photo of a stunning Mediterranean woman, {{age}}, oval face, defined sculpted cheekbones, deep amber-brown almond-shaped eyes with long lashes, long straight dark brown-black hair worn loose with subtle volume, full natural nude lips, flawless warm olive skin tone. Influencer model body: spectacular hourglass silhouette, very full round bust, defined waist, wide feminine hips and buttocks, long toned shapely legs.`,
+  latina: `Photorealistic professional photo of a stunning Latina woman, {{age}}, heart-shaped face with high cheekbones, large expressive dark brown eyes framed by thick lashes, long wavy dark hair with warm brown highlights, full lips with warm rose tint, luminous warm golden-brown skin. Influencer model body: spectacular hourglass figure, very full bust, narrow waist, generous round hips, long toned legs.`,
+  europea: `Photorealistic professional photo of a stunning European woman, {{age}}, refined angular face structure, captivating green or grey-blue eyes, long straight blonde or light chestnut hair, delicate full lips, flawless porcelain-fair skin. Model influencer body: lean yet full hourglass silhouette, full shapely bust, flat toned torso, curved hips, long elegant legs.`,
+  asiatica: `Photorealistic professional photo of a stunning East Asian woman, {{age}}, perfect symmetrical porcelain face, large expressive dark eyes with subtle elegance, silky jet-black long hair, graceful soft lips, flawless luminous porcelain skin. Influencer model body: slender yet curvaceous figure, full bust, narrow waist, soft feminine hips, long elegant legs.`
+};
+
+const ANGLES = [
+  { val: "Full body frontal", label: "Frontal", desc: "Standing upright confident pose, hands relaxed, slight smile, looking directly at camera. Full body shot head to toe, perfect framing." },
+  { val: "Three-quarter angle", label: "Tres cuartos", desc: "Three-quarter angle pose, weight shifted onto one hip, one hand resting lightly on hip, confident natural stance, slight smile, looking toward camera. Full body shot head to toe." },
+  { val: "Full body back view", label: "Espalda", desc: "Posed from behind showing full back, looking slightly over left shoulder back toward camera with a seductive gaze, one hand on hip, weight shifted accentuating curves. Full body shot head to toe." },
+  { val: "Side profile", label: "Perfil", desc: "Perfect side profile view, chin slightly lifted, arms relaxed, one foot slightly forward, gazing into the distance with intention. Full body shot." },
+  { val: "Close-up face and bust", label: "Close-up", desc: "Close-up portrait from chest upward, intense direct gaze at camera, head slightly tilted, hair falling naturally, intimate composition." },
+  { val: "45 degree diagonal", label: "45° diagonal", desc: "Body turned 45 degrees from camera, face turned back looking directly into lens, one hand resting on hip, confident elegant posture. Full body head to toe." },
+  { val: "Walking dynamic pose", label: "Caminando", desc: "Mid-stride walking pose, hair in slight motion from movement, one hand by side naturally, body in elegant motion, looking ahead with confidence. Full body shot." },
+  { val: "Seated pose", label: "Sentada", desc: "Seated elegantly on edge of surface, legs crossed or angled, one hand on knee, slight graceful lean forward, direct confident gaze. Three-quarter to full body." },
+  { val: "Leaning against wall", label: "Apoyada", desc: "Leaning back against wall or surface, one knee slightly bent, arms relaxed or one hand on hip, head tilted, direct gaze with subtle intensity. Full body." },
+  { val: "Looking over shoulder", label: "Over Shoulder", desc: "Standing with body turned away from camera, head turned looking over shoulder with intense seductive gaze, hair falling down back, one hand on hip or thigh." },
+  { val: "Low angle upward shot", label: "Contrapicado", desc: "Camera positioned low, shooting upward, subject standing tall and powerful, legs elongated, dominant empowering composition. Full body shot." },
+  { val: "High angle downward shot", label: "Picado", desc: "Camera positioned higher, shooting slightly downward, subject looking up into lens with doe eyes, intimate close composition, beautiful face prominent." },
+  { val: "Lying down reclining pose", label: "Recostada", desc: "Reclining on a surface — bed, chaise, floor — one arm extended above head or supporting, legs slightly bent, body in elegant curve, direct gaze or dreamy look." },
+  { val: "Crouching low pose", label: "Agachada", desc: "Crouching or squatting low elegantly, knees together, one arm resting on knees, looking directly into camera with confident gaze. Full body dynamic composition." },
+  { val: "Stairs ascending pose", label: "Escaleras", desc: "Posed on stairs, one foot higher than the other, hand lightly on railing, body angled showing figure, looking back toward camera over shoulder or directly. Full body." }
+];
+
+const POSE_VARIATIONS = [
+  "standing with weight on right hip, left hand resting lightly on outer thigh",
+  "both hands loosely at waist, fingers spread elegantly",
+  "one hand running slowly through hair from root to tip, eyes half-closed",
+  "arms slightly away from body, wrists relaxed, palms partially open",
+  "chin slightly lowered, gazing up through lashes at camera",
+  "one leg fractionally in front of the other, natural elegant weight distribution",
+  "shoulders squared to camera, spine perfectly tall, radiating quiet authority",
+  "one hand touching collarbone delicately with fingertips",
+  "both hands clasped loosely at lower abdomen, calm poised stance",
+  "subtle twist at the waist, hips facing 30° from camera, face directed forward",
+  "one thumb hooked in waistband or belt loop, relaxed editorial stance",
+  "weight on back heel, front foot pointed slightly, dancer-like balance",
+  "fingertips brushing fabric of outfit gently, tactile awareness",
+  "slight natural arch in lower back, chest open, feminine powerful silhouette",
+  "looking down briefly before lifting gaze to camera, caught-in-motion intimacy",
+  "one elbow raised, hand resting at back of head, arm creating elegant negative space",
+  "feet parallel hip-width apart, perfectly grounded, editorial strength",
+  "tilting head gently to one side, hair cascading to that shoulder",
+  "crossing one foot behind the other at ankle, slightly demure but confident",
+  "hand at hip pressing fabric against body, revealing form beneath",
+];
+
+const EXPRESSION_VARIATIONS = [
+  "lips slightly parted, soft exhale expression",
+  "eyes narrowed very slightly, bedroom gaze intensity",
+  "biting lower lip very softly, subtle expression",
+  "tongue tip barely visible between teeth, playful",
+  "genuine relaxed natural smile, warmth",
+  "completely neutral powerful expression, zero emotion editorial",
+  "chin down, looking up through lashes, vulnerable yet strong",
+  "profile showing jaw line, looking into middle distance",
+];
+
+let savedPrompts = JSON.parse(localStorage.getItem('influencerPromptsV2') || '[]');
+let currentModel = 'mediterranean';
+
+// ─── Model Selector ────────────────────────────────────────────────────────
+
+function selectModel(el) {
+  document.querySelectorAll('.model-option').forEach(m => m.classList.remove('active'));
+  el.classList.add('active');
+  currentModel = el.dataset.model;
+}
+
+// ─── Tag Selection ────────────────────────────────────────────────────────────
+
+document.querySelectorAll('.tag').forEach(tag => {
+  tag.addEventListener('click', () => {
+    const group = tag.dataset.group;
+    if (['mood','style','quality','lang','expression','bodypos'].includes(group)) {
+      document.querySelectorAll(`.tag[data-group="${group}"]`).forEach(t => t.classList.remove('active'));
+      tag.classList.add('active');
+    } else {
+      tag.classList.toggle('active');
+    }
+  });
+});
+
+document.getElementById('outfitSelect').addEventListener('change', function() {
+  document.getElementById('customOutfitBox').style.display = this.value === 'custom' ? 'block' : 'none';
+});
+
+document.getElementById('locationSelect').addEventListener('change', function() {
+  document.getElementById('customLocationBox').style.display = this.value === 'custom' ? 'block' : 'none';
+});
+
+// ─── Get Selected Values ──────────────────────────────────────────────────────
+
+function getSelected(group) {
+  return [...document.querySelectorAll(`.tag[data-group="${group}"].active`)].map(t => t.dataset.val);
+}
+
+function getSingle(group, fallback) {
+  const active = document.querySelector(`.tag[data-group="${group}"].active`);
+  return active ? active.dataset.val : fallback;
+}
+
+function getOutfit() {
+  const sel = document.getElementById('outfitSelect').value;
+  if (sel === 'custom') return document.getElementById('customOutfit').value || 'elegant black designer dress';
+  return sel;
+}
+
+function getLocation() {
+  const sel = document.getElementById('locationSelect').value;
+  if (sel === 'custom') return document.getElementById('customLocation').value || 'professional photography studio';
+  return sel;
+}
+
+function getAge() {
+  return document.getElementById('ageSelect').value;
+}
+
+// ─── Build Prompt ─────────────────────────────────────────────────────────────
+
+function buildPrompt(angle, accessories, outfit, location, mood, style, quality, expression, bodypos, gesture, index) {
+  const modelBase = MODEL_BASES[currentModel].replace('{{age}}', getAge());
+  const angleData = ANGLES.find(a => a.val === angle) || ANGLES[0];
+  const poseVariation = POSE_VARIATIONS[index % POSE_VARIATIONS.length];
+  const expressionVariation = EXPRESSION_VARIATIONS[index % EXPRESSION_VARIATIONS.length];
+
+  const accStr = accessories.length > 0 ? `Accessories: ${accessories.join(', ')}.` : '';
+  const bodyposStr = bodypos ? `Body position: ${bodypos}.` : '';
+  const gestureStr = gesture ? `Hand gesture: ${gesture}.` : '';
+  const expressionStr = expression ? `Facial expression: ${expression}.` : '';
+
+  return `${modelBase} Wearing ${outfit}. ${accStr} ${angleData.desc} Additional pose detail: ${poseVariation}. ${bodyposStr} ${gestureStr} ${expressionStr} Micro-expression note: ${expressionVariation}. Location: ${location}. Lighting: ${mood}. ${style}, ${quality}, photorealistic, high resolution, no watermark.`.replace(/\s+/g, ' ').trim();
+}
+
+// ─── Generate ─────────────────────────────────────────────────────────────────
+
+function generatePrompts() {
+  const angles = getSelected('angle');
+  const accessories = getSelected('accessory');
+  const outfit = getOutfit();
+  const location = getLocation();
+  const mood = getSingle('mood', 'dark moody cinematic lighting with deep shadows and warm amber highlights');
+  const style = getSingle('style', 'Vogue Italia editorial fashion photography, cinematic, 4K ultra detail');
+  const quality = getSingle('quality', 'photorealistic, 8K ultra high resolution, shot on Sony A7R V with 85mm f/1.4 lens');
+  const expression = getSingle('expression', 'intense direct gaze into camera lens');
+  const bodypos = getSingle('bodypos', 'weight shifted to one hip, accentuating curves');
+  const gesture = getSelected('gesture')[0] || '';
+  const count = parseInt(document.getElementById('countSelect').value);
+
+  if (angles.length === 0) {
+    alert('Selecciona al menos un ángulo / pose');
+    return;
+  }
+
+  const container = document.getElementById('outputContainer');
+  container.innerHTML = '';
+  document.getElementById('actionsBar').style.display = 'flex';
+
+  const usedAngles = [];
+  for (let i = 0; i < count; i++) {
+    usedAngles.push(angles[i % angles.length]);
+  }
+
+  usedAngles.forEach((angle, i) => {
+    const prompt = buildPrompt(angle, accessories, outfit, location, mood, style, quality, expression, bodypos, gesture, i);
+    const angleLabel = ANGLES.find(a => a.val === angle)?.label || angle;
+    const card = createPromptCard(prompt, angleLabel, i + 1);
+    card.style.marginBottom = '16px';
+    card.style.animationDelay = `${i * 0.08}s`;
+    container.appendChild(card);
+  });
+
+  switchTab('generated');
+}
+
+// ─── Create Card ──────────────────────────────────────────────────────────────
+
+function createPromptCard(prompt, label, number) {
+  const card = document.createElement('div');
+  card.className = 'prompt-card';
+  const safePrompt = prompt.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/'/g, "\\'");
+  card.innerHTML = `
+    <div class="prompt-card-header">
+      <div class="prompt-angle">PROMPT ${number} — ${label.toUpperCase()}</div>
+      <div class="prompt-badge">✦ Listo para usar</div>
+    </div>
+    <div class="prompt-text">${prompt}</div>
+    <div class="prompt-actions">
+      <button class="btn-copy" onclick="copyPrompt(this, this.closest('.prompt-card').querySelector('.prompt-text').textContent)">Copiar</button>
+      <button class="btn-regenerate" onclick="regenerateSingle(this, '${label}')">↻ Regenerar</button>
+      <button class="btn-copy" onclick="savePromptFromCard(this)">Guardar</button>
+    </div>
+  `;
+  return card;
+}
+
+// ─── Copy / Save ──────────────────────────────────────────────────────────────
+
+function copyPrompt(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copiado';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function copyAll() {
+  const prompts = [...document.querySelectorAll('.prompt-text')].map(el => el.textContent).join('\n\n---\n\n');
+  navigator.clipboard.writeText(prompts).then(() => {
+    const btn = event.target;
+    btn.textContent = '✓ Copiados';
+    setTimeout(() => btn.textContent = 'Copiar todos', 2000);
+  });
+}
+
+function savePromptFromCard(btn) {
+  const card = btn.closest('.prompt-card');
+  const label = card.querySelector('.prompt-angle').textContent;
+  const text = card.querySelector('.prompt-text').textContent;
+  savedPrompts.push({ label, text, date: new Date().toLocaleDateString('es-ES') });
+  localStorage.setItem('influencerPromptsV2', JSON.stringify(savedPrompts));
+  updateSavedCount();
+  renderSaved();
+  btn.textContent = '✓ Guardado';
+  setTimeout(() => btn.textContent = 'Guardar', 1500);
+}
+
+function saveAll() {
+  document.querySelectorAll('.prompt-card').forEach(card => {
+    savedPrompts.push({
+      label: card.querySelector('.prompt-angle').textContent,
+      text: card.querySelector('.prompt-text').textContent,
+      date: new Date().toLocaleDateString('es-ES')
+    });
+  });
+  localStorage.setItem('influencerPromptsV2', JSON.stringify(savedPrompts));
+  updateSavedCount();
+  renderSaved();
+  const btn = event.target;
+  btn.textContent = '✓ Guardados';
+  setTimeout(() => btn.textContent = 'Guardar todos', 1500);
+}
+
+function clearOutput() {
+  document.getElementById('outputContainer').innerHTML = `
+    <div class="empty-state">
+      <div class="empty-icon">✦</div>
+      <div class="empty-text">Configura los parámetros y genera tus prompts</div>
+    </div>`;
+  document.getElementById('actionsBar').style.display = 'none';
+}
+
+function clearSaved() {
+  if (confirm('¿Eliminar todos los prompts guardados?')) {
+    savedPrompts = [];
+    localStorage.removeItem('influencerPromptsV2');
+    updateSavedCount();
+    renderSaved();
+  }
+}
+
+function exportSaved() {
+  if (!savedPrompts.length) { alert('No hay prompts guardados'); return; }
+  const text = savedPrompts.map((p, i) => `PROMPT ${i+1} — ${p.label}\n${p.date}\n\n${p.text}`).join('\n\n' + '─'.repeat(60) + '\n\n');
+  downloadText(text, 'influencer-prompts-guardados.txt');
+}
+
+function exportCurrent() {
+  const cards = document.querySelectorAll('.prompt-card');
+  if (!cards.length) { alert('No hay prompts generados'); return; }
+  const text = [...cards].map((c, i) => {
+    const label = c.querySelector('.prompt-angle').textContent;
+    const t = c.querySelector('.prompt-text').textContent;
+    return `${label}\n\n${t}`;
+  }).join('\n\n' + '─'.repeat(60) + '\n\n');
+  downloadText(text, 'influencer-prompts-generados.txt');
+}
+
+function downloadText(text, filename) {
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+function deletePrompt(index) {
+  savedPrompts.splice(index, 1);
+  localStorage.setItem('influencerPromptsV2', JSON.stringify(savedPrompts));
+  updateSavedCount();
+  renderSaved();
+}
+
+function regenerateSingle(btn, label) {
+  const card = btn.closest('.prompt-card');
+  const accessories = getSelected('accessory');
+  const outfit = getOutfit();
+  const location = getLocation();
+  const mood = getSingle('mood', 'dark moody cinematic lighting');
+  const style = getSingle('style', 'Vogue Italia editorial photography');
+  const quality = getSingle('quality', 'photorealistic, 8K ultra high resolution');
+  const expression = getSingle('expression', 'intense direct gaze');
+  const bodypos = getSingle('bodypos', 'weight shifted to one hip');
+  const gesture = getSelected('gesture')[0] || '';
+  const angleData = ANGLES.find(a => a.label === label) || ANGLES[0];
+  const randIndex = Math.floor(Math.random() * POSE_VARIATIONS.length);
+  const newPrompt = buildPrompt(angleData.val, accessories, outfit, location, mood, style, quality, expression, bodypos, gesture, randIndex);
+  card.querySelector('.prompt-text').textContent = newPrompt;
+}
+
+// ─── Saved Tab ────────────────────────────────────────────────────────────────
+
+function renderSaved() {
+  const container = document.getElementById('savedContainer');
+  if (!savedPrompts.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">♡</div><div class="empty-text">Tus prompts guardados aparecerán aquí</div></div>`;
+    return;
+  }
+  container.innerHTML = `<div class="saved-list">${savedPrompts.map((p, i) => `
+    <div class="saved-item">
+      <div style="flex:1;min-width:0;">
+        <div class="saved-item-title">${p.label}</div>
+        <div class="saved-item-meta">${p.date} · ${p.text.substring(0,60)}...</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;margin-left:10px;">
+        <button class="btn-copy" style="font-size:9px;padding:5px 10px;" onclick="navigator.clipboard.writeText(document.querySelectorAll('.saved-item')[${i}].querySelector('.saved-item-meta') && savedPrompts[${i}].text)">Copiar</button>
+        <button class="btn-delete" onclick="deletePrompt(${i})">✕</button>
+      </div>
+    </div>
+  `).join('')}</div>`;
+
+  // Fix copy buttons in saved list
+  const items = container.querySelectorAll('.saved-item');
+  items.forEach((item, i) => {
+    const copyBtn = item.querySelector('.btn-copy');
+    copyBtn.onclick = () => {
+      navigator.clipboard.writeText(savedPrompts[i].text).then(() => {
+        copyBtn.textContent = '✓';
+        setTimeout(() => copyBtn.textContent = 'Copiar', 1500);
+      });
+    };
+  });
+}
+
+function updateSavedCount() {
+  document.getElementById('savedCount').textContent = savedPrompts.length;
+}
+
+// ─── Tabs ─────────────────────────────────────────────────────────────────────
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', ['generated','saved'][i] === name);
+  });
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(`tab-${name}`).classList.add('active');
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+updateSavedCount();
+renderSaved();
+
+
+// ─── PWA: Service Worker Registration ────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('[SW] Registered:', reg.scope))
+      .catch(err => console.log('[SW] Error:', err));
+  });
+}
+
+// ─── PWA: Install Prompt ──────────────────────────────────────────────────────
+let deferredPrompt = null;
+const banner = document.getElementById('pwa-banner');
+const installBtn = document.getElementById('pwa-install-btn');
+const dismissBtn = document.getElementById('pwa-dismiss-btn');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Show banner after 3 seconds
+  setTimeout(() => {
+    if (!localStorage.getItem('pwa-dismissed')) {
+      banner.classList.remove('hidden');
+      banner.style.display = 'flex';
+    }
+  }, 3000);
+});
+
+installBtn && installBtn.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  banner.style.display = 'none';
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  console.log('[PWA] Install outcome:', outcome);
+  deferredPrompt = null;
+});
+
+dismissBtn && dismissBtn.addEventListener('click', () => {
+  banner.style.display = 'none';
+  localStorage.setItem('pwa-dismissed', '1');
+});
+
+// ─── PWA: Offline / Online indicator ─────────────────────────────────────────
+const offlineBar = document.getElementById('offline-bar');
+
+function updateOnlineStatus() {
+  if (!navigator.onLine) {
+    offlineBar.style.display = 'block';
+  } else {
+    offlineBar.style.display = 'none';
+  }
+}
+
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+updateOnlineStatus();
+
+// ─── PWA: App installed event ─────────────────────────────────────────────────
+window.addEventListener('appinstalled', () => {
+  banner.style.display = 'none';
+  deferredPrompt = null;
+  console.log('[PWA] App installed successfully');
+});
+
+</script>
+
+<!-- Offline Bar -->
+<div id="offline-bar">⚡ Modo sin conexión — Todos los prompts disponibles offline</div>
+
+<!-- PWA Install Banner -->
+<div id="pwa-banner" class="hidden">
+  <div class="pwa-icon">✦</div>
+  <div class="pwa-text">
+    <div class="pwa-title">Instalar App</div>
+    <div class="pwa-sub">Accede sin navegador · Funciona offline</div>
+  </div>
+  <div class="pwa-actions">
+    <button class="btn-pwa-install" id="pwa-install-btn">Instalar</button>
+    <button class="btn-pwa-dismiss" id="pwa-dismiss-btn">✕</button>
+  </div>
+</div>
+
+</body>
+</html>
